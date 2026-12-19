@@ -1,5 +1,9 @@
 const { app, BrowserWindow, ipcMain } = require('electron');
 const path = require('node:path');
+const { pathToFileURL } = require('node:url');
+const { MAX_AUDIO_BYTES, allowedAudioType, isTrustedAppDocument, validateTtsSettings } = require('./security.cjs');
+
+const APP_HTML = path.resolve(__dirname, '..', 'index.html');
 
 function createWindow() {
   const win = new BrowserWindow({
@@ -14,34 +18,63 @@ function createWindow() {
       preload: path.join(__dirname, 'preload.cjs'),
       contextIsolation: true,
       nodeIntegration: false,
-      sandbox: true
+      sandbox: true,
+      webSecurity: true,
+      allowRunningInsecureContent: false,
+      webviewTag: false
     }
   });
-  win.loadFile(path.join(__dirname, '..', 'index.html'));
+
+  const appUrl = pathToFileURL(APP_HTML).href;
+  win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  win.webContents.on('will-navigate', (event, url) => {
+    if (!isTrustedAppDocument(url, APP_HTML)) event.preventDefault();
+  });
+  win.webContents.on('will-redirect', (event, url) => {
+    if (!isTrustedAppDocument(url, APP_HTML)) event.preventDefault();
+  });
+  win.webContents.on('will-attach-webview', event => event.preventDefault());
+  win.webContents.session.setPermissionRequestHandler((_webContents, _permission, callback) => callback(false));
+  win.loadURL(appUrl);
 }
 
-ipcMain.handle('local-tts', async (_event, settings) => {
-  const { endpoint, model, text, voice } = settings || {};
-  if (typeof endpoint !== 'string' || typeof text !== 'string' || text.length > 800) throw new Error('Некорректные параметры озвучивания.');
-  const url = new URL(endpoint);
-  if (url.protocol !== 'http:' || !['localhost', '127.0.0.1', '::1'].includes(url.hostname)) {
-    throw new Error('Разрешён только локальный адрес TTS-модели (localhost).');
+ipcMain.handle('local-tts', async (event, settings) => {
+  if (event.senderFrame !== event.sender.mainFrame || !isTrustedAppDocument(event.senderFrame.url, APP_HTML)) {
+    throw new Error('Запрос отклонён: недоверенный источник.');
   }
+  const { url, model, text, voice } = validateTtsSettings(settings);
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 30000);
   try {
     const response = await fetch(url, {
       method: 'POST',
+      redirect: 'error',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ model: model || 'kokoro', input: text, voice: voice || 'af_heart', response_format: 'mp3' }),
       signal: controller.signal
     });
     if (!response.ok) throw new Error(`Локальная модель ответила с кодом ${response.status}.`);
-    const type = response.headers.get('content-type') || 'audio/mpeg';
-    if (!type.startsWith('audio/')) throw new Error('Модель вернула не аудиофайл.');
-    const bytes = Buffer.from(await response.arrayBuffer());
-    if (bytes.length > 15 * 1024 * 1024) throw new Error('Аудиофайл слишком большой.');
-    return { type, data: bytes.toString('base64') };
+    const type = allowedAudioType(response.headers.get('content-type'));
+    if (!type) throw new Error('Модель вернула неподдерживаемый тип аудиофайла.');
+    const declaredLength = Number(response.headers.get('content-length'));
+    if (Number.isFinite(declaredLength) && declaredLength > MAX_AUDIO_BYTES) throw new Error('Аудиофайл слишком большой.');
+    if (!response.body) throw new Error('Модель вернула пустой ответ.');
+
+    const reader = response.body.getReader();
+    const chunks = [];
+    let totalBytes = 0;
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      totalBytes += value.byteLength;
+      if (totalBytes > MAX_AUDIO_BYTES) {
+        await reader.cancel();
+        throw new Error('Аудиофайл слишком большой.');
+      }
+      chunks.push(Buffer.from(value));
+    }
+    if (totalBytes === 0) throw new Error('Модель вернула пустой аудиофайл.');
+    return { type, data: Buffer.concat(chunks, totalBytes).toString('base64') };
   } finally {
     clearTimeout(timeout);
   }

@@ -2,7 +2,7 @@
 """Build the bundled 5,000-item English–Russian study lexicon from OpenRussian CSVs.
 OpenRussian is CC BY-SA 4.0. The archive is pinned to its upstream commit.
 """
-import csv, io, json, re, sys, urllib.request, zipfile
+import csv, hashlib, io, json, re, sys, urllib.request, zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -10,14 +10,31 @@ import tempfile
 CACHE = Path(tempfile.gettempdir())
 ARCHIVE = CACHE / 'devenglish-openrussian-source.zip'
 URL = 'https://codeload.github.com/Badestrand/russian-dictionary/zip/50e210c4803237779cb562bc1abcea529066031c'
-if not ARCHIVE.exists():
-    print('Downloading the OpenRussian CSV archive…')
-    urllib.request.urlretrieve(URL, ARCHIVE)
+ARCHIVE_SHA256 = '0d9df19555ad13c3fe99ccd0c5b3fce59a8a7dfa55af500baf8eb779141d3a16'
 CMU_ARCHIVE = CACHE / 'devenglish-cmudict-source.zip'
 CMU_URL = 'https://codeload.github.com/cmusphinx/cmudict/zip/74790861f652b15e4ac49015a90074ad62a27690'
-if not CMU_ARCHIVE.exists():
-    print('Downloading the CMU Pronouncing Dictionary…')
-    urllib.request.urlretrieve(CMU_URL, CMU_ARCHIVE)
+CMU_ARCHIVE_SHA256 = '42889766614f5d9961b3185e38dc2407bc9802c6d9c454dfd4336e496a102445'
+
+def sha256_file(path):
+    digest = hashlib.sha256()
+    with open(path, 'rb') as source:
+        for chunk in iter(lambda: source.read(1024 * 1024), b''):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+def ensure_pinned_archive(path, url, expected_sha256, description):
+    if path.exists() and sha256_file(path) != expected_sha256:
+        path.unlink()
+    if not path.exists():
+        print(f'Downloading {description}…')
+        urllib.request.urlretrieve(url, path)
+    actual_sha256 = sha256_file(path)
+    if actual_sha256 != expected_sha256:
+        path.unlink(missing_ok=True)
+        raise SystemExit(f'{description} checksum mismatch: expected {expected_sha256}, got {actual_sha256}')
+
+ensure_pinned_archive(ARCHIVE, URL, ARCHIVE_SHA256, 'OpenRussian CSV archive')
+ensure_pinned_archive(CMU_ARCHIVE, CMU_URL, CMU_ARCHIVE_SHA256, 'CMU Pronouncing Dictionary')
 
 # Build candidate meanings from Russian headwords and their published English glosses.
 parts = {'nouns':'noun', 'verbs':'verb', 'adjectives':'adjective', 'others':'other'}
