@@ -20,17 +20,19 @@
     "productName": "DevEnglish",
     "asar": true,
     "directories": { "output": "release" },
-    "files": [
-      "index.html",
-      "styles.css",
-      "app.js",
-      "src/**/*",
-      "assets/devenglish.ico",
-      "data/vocabulary.json",
-      "data/vocabulary.js",
-      "licenses/**/*",
-      "package.json"
-    ],
+    "fileOptions": {
+      "files": [
+        "index.html",
+        "styles.css",
+        "app.js",
+        "src/**/*",
+        "assets/devenglish.ico",
+        "data/vocabulary.json",
+        "data/vocabulary.js",
+        "licenses/**/*",
+        "package.json"
+      ]
+    },
     "win": {
       "icon": "assets/devenglish.ico",
       "target": [{ "target": "nsis", "arch": ["x64"] }],
