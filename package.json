@@ -36,6 +36,7 @@
       ]
     },
     "win": {
+      "verifyUpdateCodeSignature": false,
       "icon": "assets/devenglish.ico",
       "target": [{ "target": "nsis", "arch": ["x64"] }],
       "artifactName": "DevEnglish-Setup-${version}.${ext}"
