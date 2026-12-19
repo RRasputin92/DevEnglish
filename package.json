@@ -19,6 +19,7 @@
     "appId": "com.devenglish.desktop",
     "productName": "DevEnglish",
     "asar": true,
+    "publish": [],
     "directories": { "output": "release" },
     "fileOptions": {
       "files": [
