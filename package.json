@@ -1,0 +1,52 @@
+{
+  "name": "devenglish",
+  "version": "2.0.0",
+  "description": "DevEnglish — английский для русскоязычных разработчиков",
+  "main": "src/main.cjs",
+  "author": "DevEnglish",
+  "license": "Apache-2.0",
+  "scripts": {
+    "start": "electron .",
+    "dist:win": "electron-builder --win nsis --x64",
+    "dist:linux": "electron-builder --linux AppImage --x64"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "27.0.0-alpha.18"
+  },
+  "overrides": { "tar": "^8.1.10" },
+  "build": {
+    "appId": "com.devenglish.desktop",
+    "productName": "DevEnglish",
+    "asar": true,
+    "directories": { "output": "release" },
+    "files": [
+      "index.html",
+      "styles.css",
+      "app.js",
+      "src/**/*",
+      "assets/devenglish.ico",
+      "data/vocabulary.json",
+      "data/vocabulary.js",
+      "licenses/**/*",
+      "package.json"
+    ],
+    "win": {
+      "icon": "assets/devenglish.ico",
+      "target": [{ "target": "nsis", "arch": ["x64"] }],
+      "artifactName": "DevEnglish-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "installerIcon": "assets/devenglish.ico",
+      "uninstallerIcon": "assets/devenglish.ico",
+      "installerHeaderIcon": "assets/devenglish.ico",
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "DevEnglish",
+      "uninstallDisplayName": "DevEnglish 2.0"
+    },
+    "linux": { "target": ["AppImage"], "category": "Education" }
+  }
+}
