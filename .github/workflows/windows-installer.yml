@@ -19,7 +19,17 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npm run dist:win
+      - name: Build Windows installer
+        shell: pwsh
+        run: |
+          npm run dist:win *>&1 | Tee-Object -FilePath "$env:RUNNER_TEMP\dist.log"
+          $exitCode = $LASTEXITCODE
+          if ($exitCode -ne 0) {
+            $tail = (Get-Content "$env:RUNNER_TEMP\dist.log" -Tail 30) -join "`n"
+            $tail = $tail.Replace('%', '%25').Replace("`r", '%0D').Replace("`n", '%0A')
+            Write-Output "::error title=dist:win log::$tail"
+            exit $exitCode
+          }
       - uses: actions/upload-artifact@v5
         with:
           name: DevEnglish-Windows-Installer
