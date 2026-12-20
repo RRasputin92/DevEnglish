@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f5f7fb">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; media-src 'self' blob: data:; img-src 'self' data:; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none';">
+  <title>DevEnglish 2.0 — английский для разработчиков</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="data/vocabulary.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <a class="brand" href="#home" data-nav="dashboard" aria-label="DevEnglish — главная">
+      <span class="brand-mark"><span>&lt;</span><i>/</i><span>&gt;</span></span>
+      <span class="brand-copy"><b>Dev<span>English</span></b><small>LEARN • BUILD • GROW</small></span>
+    </a>
+    <div class="nav-label">ОБУЧЕНИЕ</div>
+    <nav class="main-nav" aria-label="Основная навигация">
+      <button class="nav-link active" data-nav="dashboard"><span class="nav-icon">⌂</span><span>Главная</span></button>
+      <button class="nav-link" data-nav="study"><span class="nav-icon">▣</span><span>Тренировка</span><span class="nav-badge">NEW</span></button>
+      <button class="nav-link" data-nav="dictionary"><span class="nav-icon">▤</span><span>Словарь</span><span class="nav-count">5k</span></button>
+      <button class="nav-link" data-nav="favorites"><span class="nav-icon">☆</span><span>Избранное</span><span class="nav-count" id="favorite-count">0</span></button>
+    </nav>
+    <div class="sidebar-divider"></div>
+    <div class="nav-label">ТВОЙ ПРОГРЕСС</div>
+    <div class="streak-card">
+      <div class="streak-top"><span class="streak-flame">✦</span><span class="streak-number" id="sidebar-streak">0</span><span class="streak-days">дней подряд</span></div>
+      <div class="streak-dots" aria-label="Активность за неделю"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <small>Каждый день — шаг вперёд</small>
+    </div>
+    <div class="sidebar-spacer"></div>
+    <button class="nav-link settings-link" id="open-settings"><span class="nav-icon">⚙</span><span>Настройки озвучки</span></button>
+    <div class="sidebar-profile"><div class="avatar">DE</div><div><b>Разработчик</b><small>Твой личный словарь</small></div><span class="online-dot"></span></div>
+    <div class="version-tag">DEVENGLISH <span>2.0</span></div>
+  </aside>
+  <main class="workspace">
+    <header class="topbar">
+      <div class="mobile-brand"><span class="brand-mark"><span>&lt;</span><i>/</i><span>&gt;</span></span> Dev<span>English</span></div>
+      <div class="breadcrumb"><span>Пространство обучения</span><span class="crumb-slash">/</span><b id="page-title">Главная</b></div>
+      <div class="topbar-actions">
+        <label class="global-search"><span class="search-icon">⌕</span><input id="global-search" type="search" placeholder="Найти слово или фразу…" autocomplete="off"><kbd>⌘ K</kbd></label>
+        <button class="icon-button" id="top-settings" title="Настройки озвучки" aria-label="Настройки">⚙</button>
+      </div>
+    </header>
+    <div class="mobile-nav" aria-label="Разделы">
+      <button class="active" data-nav="dashboard">Главная</button><button data-nav="study">Практика</button><button data-nav="dictionary">Словарь</button><button data-nav="favorites">Избранное</button>
+    </div>
+    <div class="page-content">
+      <section id="dashboard-view" class="view active">
+        <div class="welcome-row">
+          <div><div class="eyebrow"><span class="eyebrow-dot"></span> ТВОЙ АНГЛИЙСКИЙ WORKSPACE</div><h1>Привет, <span>разработчик</span> <span class="wave">✦</span></h1><p>Немного практики сегодня — уверенный английский в каждом коммите завтра.</p></div>
+          <div class="today-chip"><span class="calendar-icon">▦</span><span id="today-date">Сегодня</span></div>
+        </div>
+        <div class="hero-card">
+          <div class="hero-orbit orbit-one"></div><div class="hero-orbit orbit-two"></div><div class="hero-code">0101<br>1010<br>0110</div>
+          <div class="hero-content"><div class="hero-label"><span class="sparkle">✦</span> ТВОЯ ЦЕЛЬ НА СЕГОДНЯ</div><h2>Прокачай английский<br>для <span>реальной разработки.</span></h2><p>Слова из кода, фразы для общения и практика с интервальным повторением — всё офлайн.</p><button class="button button-white" data-nav="study">Начать тренировку <span>→</span></button></div>
+          <div class="hero-metric"><div class="hero-metric-icon">◷</div><b>10 <small>мин</small></b><span>достаточно на сегодня</span><div class="hero-progress"><i id="today-progress"></i></div><small><span id="today-learned">0</span> из 10 карточек</small></div>
+        </div>
+        <div class="section-heading"><div><div class="section-kicker">ОБЗОР</div><h2>Твой прогресс</h2></div><button class="text-button" data-nav="dictionary">Открыть словарь <span>→</span></button></div>
+        <div class="stats-grid">
+          <article class="stat-card"><div class="stat-icon stat-blue">▤</div><div class="stat-label">В словаре</div><div class="stat-number">5 000 <span>единиц</span></div><div class="stat-foot"><span class="tiny-dot blue"></span> 4 000 слов · 1 000 фраз</div></article>
+          <article class="stat-card"><div class="stat-icon stat-green">✓</div><div class="stat-label">Выучено</div><div class="stat-number" id="learned-stat">0 <span>слов</span></div><div class="stat-foot"><span class="tiny-dot green"></span><span id="learned-caption">Начни первую тренировку</span></div></article>
+          <article class="stat-card"><div class="stat-icon stat-orange">✦</div><div class="stat-label">Серия занятий</div><div class="stat-number"><span id="streak-stat">0</span> <span>дней</span></div><div class="stat-foot"><span class="tiny-dot orange"></span>Регулярность — твой суперскилл</div></article>
+          <article class="stat-card"><div class="stat-icon stat-purple">☆</div><div class="stat-label">Избранное</div><div class="stat-number" id="favorites-stat">0 <span>карточек</span></div><div class="stat-foot"><span class="tiny-dot purple"></span>Сохраняй важное на потом</div></article>
+        </div>
+        <div class="dashboard-columns">
+          <article class="panel daily-panel"><div class="panel-head"><div><div class="section-kicker">ФРАЗА ДНЯ</div><h3>Добавь в свой арсенал</h3></div><button class="round-arrow" id="daily-next" aria-label="Следующая фраза">↗</button></div><div class="daily-phrase"><div class="daily-icon">❝</div><div><div class="daily-en" id="daily-word">Loading…</div><div class="ipa-line" id="daily-ipa">/…/ <button class="sound-button small-sound" aria-label="Озвучить фразу">▶</button></div><div class="daily-ru" id="daily-translation">Загружаем фразу</div></div></div><div class="daily-footer"><span class="phrase-tag">РАЗГОВОРНАЯ ФРАЗА</span><button class="text-button" id="daily-save">☆ Сохранить</button></div></article>
+          <article class="panel developer-panel"><div class="panel-head"><div><div class="section-kicker">ENGLISH IN TECH</div><h3>Язык твоей работы</h3></div><span class="dev-badge">DEV</span></div><p>Понимай документацию, обсуждай задачи и чувствуй себя увереннее в международной команде.</p><div class="tech-tags"><span>Git & code review</span><span>Meetings</span><span>Documentation</span><span>Daily chat</span></div><button class="text-button" data-nav="dictionary">Исследовать слова <span>→</span></button></article>
+        </div>
+        <div class="tip-banner"><span class="tip-icon">✧</span><div><b>Маленький совет</b><span>Скажи новое слово вслух — так мозгу проще связать написание, звучание и значение.</span></div><button class="text-button" data-nav="study">Попробовать <span>→</span></button></div>
+        <footer class="app-footer"><span>DevEnglish 2.0 · Работает офлайн</span><span>Словарные данные: OpenRussian · CC BY-SA 4.0</span></footer>
+      </section>
+
+      <section id="dictionary-view" class="view">
+        <div class="view-intro"><div><div class="eyebrow"><span class="eyebrow-dot"></span> ТВОЯ БАЗА ЗНАНИЙ</div><h1>Словарь <span>5 000</span></h1><p>Слова и разговорные фразы с IPA-транскрипцией, переводом и озвучкой.</p></div><button class="button button-primary" data-nav="study">▣ <span>Тренировать слова</span></button></div>
+        <div class="dict-toolbar"><label class="dict-search"><span class="search-icon">⌕</span><input id="dict-search" type="search" placeholder="Английское слово, фраза или перевод…"></label><div class="filter-tabs" id="type-filters"><button class="selected" data-type="all">Всё <span>5 000</span></button><button data-type="word">Слова</button><button data-type="phrase">Фразы</button><button data-type="developer">Для разработчиков</button><button data-type="favorite">Избранное</button></div></div>
+        <div class="dictionary-meta"><span id="results-count">5 000 единиц</span><span><span class="legend-dot"></span> Нажми на <b>▶</b>, чтобы услышать произношение</span></div>
+        <div class="word-table"><div class="table-head"><span>ENGLISH</span><span>ТРАНСКРИПЦИЯ</span><span>ПЕРЕВОД</span><span>ТИП</span><span></span></div><div id="word-list" class="word-list"></div><div id="empty-state" class="empty-state hidden"><span>⌕</span><b>Ничего не найдено</b><small>Попробуй другой запрос или переключи фильтр.</small></div><div class="table-footer"><span id="page-summary">Показано 0 из 5 000</span><div class="pagination"><button id="prev-page" aria-label="Предыдущая страница">←</button><span id="page-number">1 / 1</span><button id="next-page" aria-label="Следующая страница">→</button></div></div></div>
+        <footer class="app-footer"><span>Офлайн-словарь · IPA из CMU Pronouncing Dictionary</span><button class="text-button" id="show-credits">Источники и лицензии</button></footer>
+      </section>
+
+      <section id="study-view" class="view">
+        <div class="view-intro"><div><div class="eyebrow"><span class="eyebrow-dot"></span> УМНОЕ ПОВТОРЕНИЕ</div><h1>Время <span>практики</span></h1><p>Вспоминай значение, произноси вслух и закрепляй надолго.</p></div><div class="session-chip"><span>✦</span> <b id="session-correct">0</b> выучено сегодня</div></div>
+        <div class="study-layout"><aside class="study-options panel"><div class="section-kicker">НАСТРОЙ СЕССИЮ</div><h3>Что повторяем?</h3><div class="option-group"><label class="option-label">КАТЕГОРИЯ</label><div class="choice-stack"><button class="choice active" data-study-type="all"><span class="choice-icon">✧</span><span><b>Всё подряд</b><small>Слова и фразы</small></span><i>✓</i></button><button class="choice" data-study-type="word"><span class="choice-icon">▤</span><span><b>Только слова</b><small>4 000 карточек</small></span><i>✓</i></button><button class="choice" data-study-type="phrase"><span class="choice-icon">❝</span><span><b>Разговорные фразы</b><small>1 000 карточек</small></span><i>✓</i></button></div></div><div class="option-group"><label class="option-label">НАПРАВЛЕНИЕ</label><div class="direction-toggle"><button class="selected" data-direction="en-ru">EN → RU</button><button data-direction="ru-en">RU → EN</button></div></div><div class="study-tip"><span>✦</span><div><b>Активное вспоминание</b><small>Сначала попробуй вспомнить перевод — потом открой ответ.</small></div></div></aside>
+          <div class="study-stage"><div class="session-progress"><span>КАРТОЧКА <b id="session-index">1</b></span><span id="session-progress-text">Новая сессия</span></div><div class="session-track"><i id="session-track-fill"></i></div><article class="flashcard" id="flashcard"><div class="flashcard-top"><span class="card-category" id="card-category">СЛОВО</span><button class="favorite-button" id="study-favorite" aria-label="В избранное">☆</button></div><div class="flashcard-body"><div class="card-direction" id="card-direction">АНГЛИЙСКИЙ</div><h2 id="card-front">Выбери набор<br>и начни</h2><div class="card-ipa" id="card-ipa">Твоя следующая карточка здесь</div><button class="sound-button sound-large" id="card-speak"><span>▶</span> Слушать произношение</button><div class="card-answer hidden" id="card-answer"><span>ПЕРЕВОД</span><b id="card-back">—</b></div></div><div class="flashcard-bottom"><button class="button button-primary" id="reveal-card">Показать перевод <span>→</span></button><div class="answer-actions hidden" id="answer-actions"><button class="button button-quiet" id="mark-again">↻ Ещё повторить</button><button class="button button-success" id="mark-known">✓ Знаю</button></div></div></article><p class="keyboard-hint">Нажми <kbd>ПРОБЕЛ</kbd>, чтобы открыть перевод</p></div></div>
+        <footer class="app-footer"><span>Интервальные повторы сохраняются на этом устройстве</span><button class="text-button" data-nav="dictionary">Открыть весь словарь <span>→</span></button></footer>
+      </section>
+
+      <section id="favorites-view" class="view">
+        <div class="view-intro"><div><div class="eyebrow"><span class="eyebrow-dot"></span> ТВОЯ ПОДБОРКА</div><h1>Избранное <span id="favorites-heading-count">0</span></h1><p>Слова и фразы, которые ты сохранил для повторения.</p></div><button class="button button-primary" data-nav="study">Начать повторение <span>→</span></button></div>
+        <div class="dict-toolbar"><label class="dict-search"><span class="search-icon">⌕</span><input id="favorites-search" type="search" placeholder="Найти в избранном…"></label><span class="favorite-hint">Нажми ☆, чтобы добавить или убрать карточку</span></div>
+        <div class="word-table"><div class="table-head"><span>ENGLISH</span><span>ТРАНСКРИПЦИЯ</span><span>ПЕРЕВОД</span><span>ТИП</span><span></span></div><div id="favorite-list" class="word-list"></div><div id="favorite-empty" class="empty-state"><span>☆</span><b>Здесь пока пусто</b><small>В словаре нажми на ☆, чтобы сохранить важные слова и фразы.</small><button class="button button-primary" data-nav="dictionary">Открыть словарь</button></div></div>
+        <footer class="app-footer"><span>Твои карточки хранятся только на этом устройстве</span></footer>
+      </section>
+    </div>
+  </main>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<div class="modal-backdrop hidden" id="settings-modal" role="dialog" aria-modal="true" aria-labelledby="settings-title"><div class="settings-modal"><button class="modal-close" data-close-modal aria-label="Закрыть">×</button><div class="eyebrow"><span class="eyebrow-dot"></span> НАСТРОЙКИ АУДИО</div><h2 id="settings-title">Как звучит английский?</h2><p>Используй системный голос Windows офлайн или подключи локальную open-source TTS-модель, совместимую с OpenAI Audio API (например, Kokoro).</p><label class="setting-label" for="tts-endpoint">ЛОКАЛЬНЫЙ TTS ENDPOINT <span>необязательно</span></label><input class="setting-input" id="tts-endpoint" placeholder="http://127.0.0.1:8880/v1/audio/speech"><div class="settings-row"><label><span>Модель</span><input class="setting-input" id="tts-model" value="kokoro" placeholder="kokoro"></label><label><span>Голос (если поддерживается)</span><input class="setting-input" id="tts-voice" value="af_heart" placeholder="af_heart"></label></div><div class="settings-note"><span>ⓘ</span><span>Без endpoint используется встроенный голос Windows. DevEnglish ничего не отправляет в интернет. Для локальной модели укажи адрес на этом компьютере.</span></div><div class="modal-actions"><button class="button button-quiet" data-close-modal>Отмена</button><button class="button button-primary" id="save-settings">Сохранить настройки</button></div></div></div>
+<div class="modal-backdrop hidden" id="credits-modal" role="dialog" aria-modal="true" aria-labelledby="credits-title"><div class="settings-modal credits-modal"><button class="modal-close" data-close-modal aria-label="Закрыть">×</button><div class="eyebrow"><span class="eyebrow-dot"></span> OPEN DATA</div><h2 id="credits-title">Источники словаря</h2><p><b>OpenRussian</b> — исходные русские словарные статьи и английские глоссы; преобразованы в подборку English → Russian. Данные CC BY-SA 4.0.</p><p><b>CMU Pronouncing Dictionary</b> — произношения в ARPAbet, преобразованы в IPA; BSD-style license. Для редких слов используется помеченная приблизительная транскрипция.</p><p><b>Core phrases</b> — короткие разговорные выражения, подготовленные для DevEnglish.</p><div class="settings-note"><span>ⓘ</span><span>Производные словарные данные распространяются на условиях CC BY-SA 4.0. Лицензионные тексты включены в папку licenses приложения.</span></div><div class="modal-actions"><button class="button button-primary" data-close-modal>Понятно</button></div></div></div>
+</body>
+</html>
