@@ -7,7 +7,7 @@ on:
     tags: ['v*']
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   windows-installer:
@@ -36,3 +36,14 @@ jobs:
           path: release/DevEnglish-Setup-*.exe
           if-no-files-found: error
           retention-days: 30
+      - name: Attach installer to GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          $installer = Get-ChildItem release -Filter 'DevEnglish-Setup-*.exe' | Select-Object -First 1
+          if (-not $installer) { throw 'Windows installer was not produced.' }
+          gh release upload $env:RELEASE_TAG $installer.FullName --clobber
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
