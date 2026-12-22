@@ -1,6 +1,6 @@
 {
   "name": "devenglish",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "DevEnglish — английский для русскоязычных разработчиков",
   "main": "src/main.cjs",
   "author": "DevEnglish",
@@ -57,7 +57,7 @@
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
       "shortcutName": "DevEnglish",
-      "uninstallDisplayName": "DevEnglish 2.0"
+      "uninstallDisplayName": "DevEnglish 2.1"
     },
     "linux": {
       "target": [
