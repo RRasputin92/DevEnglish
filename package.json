@@ -10,7 +10,7 @@
     "prepare:tts": "node scripts/prepare-tts.mjs",
     "prestart": "npm run prepare:tts",
     "test": "node --test",
-    "dist:win": "electron-builder --win nsis --x64",
+    "dist:win": "electron-builder --win nsis --x64 --publish never",
     "predist:win": "npm run prepare:tts",
     "dist:linux": "electron-builder --linux AppImage --x64",
     "predist:linux": "npm run prepare:tts"
