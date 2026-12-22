@@ -17,6 +17,12 @@
 - Репозиторий: https://github.com/cmusphinx/cmudict
 - Произношения преобразованы из ARPAbet в IPA. Лицензия CMUdict: `CMUdict-LICENSE.txt`.
 
+## Piper TTS
+
+- Движок: `@jtsage/piper-tts-web` (MIT), WebAssembly phonemizer `@diffusionstudio/piper-wasm` (MIT) и ONNX Runtime Web (MIT); версии закреплены в `package-lock.json`.
+- Голосовые модели загружаются только по выбору пользователя из `diffusionstudio/piper-voices` на Hugging Face. Каждая модель и её модельная карточка сохраняют собственные лицензионные условия; проверяй их перед распространением или коммерческим использованием.
+- Модели хранятся в каталоге пользовательских данных DevEnglish и могут быть удалены из настроек. Тексты для локальной генерации не отправляются в сеть.
+
 ## DevEnglish
 
 - Дополнительная подборка английских IT-терминов, разговорных и разработческих фраз составлена для DevEnglish.

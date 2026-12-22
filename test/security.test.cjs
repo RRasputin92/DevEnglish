@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
-const { allowedAudioType, isTrustedAppDocument, validateTtsSettings } = require('../src/security.cjs');
+const { allowedAudioType, isTrustedAppDocument, isAllowedAppAssetPath, validateTtsSettings } = require('../src/security.cjs');
 
 const appPath = path.resolve(__dirname, '..', 'index.html');
 const fileUrl = pathToFileURL(appPath).href;
@@ -11,7 +11,14 @@ const fileUrl = pathToFileURL(appPath).href;
 test('only the packaged app file is a trusted renderer document', () => {
   assert.equal(isTrustedAppDocument(fileUrl, appPath), true);
   assert.equal(isTrustedAppDocument(`${fileUrl}#home`, appPath), true);
+  assert.equal(isTrustedAppDocument('devenglish://app/index.html', appPath), true);
+  assert.equal(isTrustedAppDocument('devenglish://evil/index.html', appPath), false);
+  assert.equal(isTrustedAppDocument('devenglish://app/app.js', appPath), false);
+  assert.equal(isTrustedAppDocument('devenglish://app:4321/index.html', appPath), false);
   assert.equal(isTrustedAppDocument('https://example.com/index.html', appPath), false);
+  assert.equal(isAllowedAppAssetPath('devenglish://app/assets/tts-runtime/piper-engine.js'), true);
+  assert.equal(isAllowedAppAssetPath('devenglish://app/../../src/main.cjs'), false);
+  assert.equal(isAllowedAppAssetPath('devenglish://evil/index.html'), false);
   assert.equal(isTrustedAppDocument(pathToFileURL(path.join(__dirname, 'other.html')).href, appPath), false);
   assert.equal(isTrustedAppDocument('not a URL', appPath), false);
 });
@@ -42,6 +49,9 @@ test('Electron main process keeps redirects, windows and renderer IPC constraine
   assert.match(main, /will-redirect/);
   assert.match(main, /event\.senderFrame !== event\.sender\.mainFrame/);
   assert.match(main, /redirect: 'error'/);
+  assert.match(main, /protocol\.handle\('devenglish'/);
+  assert.match(main, /assertTrustedSender\(event\)/);
+  assert.match(main, /piperModelStore\.load\(voiceId, kind/);
   assert.match(main, /contextIsolation: true/);
   assert.match(main, /nodeIntegration: false/);
   assert.match(main, /sandbox: true/);
@@ -51,9 +61,10 @@ test('Electron main process keeps redirects, windows and renderer IPC constraine
 test('Content Security Policy denies remote connections, frames, plugins and inline scripts', () => {
   const html = fs.readFileSync(path.resolve(__dirname, '..', 'index.html'), 'utf8');
   const csp = html.match(/Content-Security-Policy" content="([^"]+)"/i)?.[1] || '';
-  assert.match(csp, /script-src 'self'/);
+  assert.match(csp, /script-src 'self' blob: 'wasm-unsafe-eval'/);
   assert.match(csp, /connect-src 'self'/);
+  assert.match(csp, /worker-src 'self' blob:/);
   assert.match(csp, /object-src 'none'/);
   assert.match(csp, /frame-src 'none'/);
-  assert.doesNotMatch(csp, /unsafe-eval|https?:\/\/|localhost/);
+  assert.doesNotMatch(csp, /(?:^|[; ])'unsafe-eval'(?:[; ]|$)|https?:\/\/|localhost/);
 });

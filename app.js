@@ -5,13 +5,18 @@
   const STORAGE_KEY = 'devenglish-v2-progress';
   const today = () => new Date().toLocaleDateString('en-CA');
   const isoToday = today();
-  const defaultState = { favorites: [], learned: [], streak: 0, lastStudy: '', dailyCards: 0, dailyDate: '', sessionCorrect: 0, tts: { endpoint: '', model: 'kokoro', voice: 'af_heart' } };
+  const defaultState = { favorites: [], learned: [], streak: 0, lastStudy: '', dailyCards: 0, dailyDate: '', sessionCorrect: 0, tts: { mode: 'piper', endpoint: '', model: 'kokoro', externalVoice: 'af_heart', voice: 'en_US-lessac-medium', speed: 0.9 } };
   let state;
   try { state = { ...defaultState, ...JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') }; }
   catch { state = { ...defaultState }; }
   state.favorites = Array.isArray(state.favorites) ? state.favorites : [];
   state.learned = Array.isArray(state.learned) ? state.learned : [];
-  state.tts = { ...defaultState.tts, ...(state.tts || {}) };
+  const savedTts = state.tts && typeof state.tts === 'object' ? state.tts : {};
+  state.tts = { ...defaultState.tts, ...savedTts };
+  if (!savedTts.mode) state.tts.mode = savedTts.endpoint ? 'endpoint' : 'piper';
+  if (!/^en_(US|GB)-/.test(state.tts.voice || '')) state.tts.voice = defaultState.tts.voice;
+  state.tts.externalVoice = savedTts.externalVoice || savedTts.voice || defaultState.tts.externalVoice;
+  state.tts.speed = Math.max(0.7, Math.min(1.2, Number(state.tts.speed) || defaultState.tts.speed));
   let activeView = 'dashboard';
   let query = '';
   let filterType = 'all';
@@ -217,19 +222,38 @@
   $('mark-again').addEventListener('click', () => markCard(false));
   $('study-favorite').addEventListener('click', () => currentCard && toggleFavorite(currentCard.id));
 
-  async function speak(text) {
-    const tts = state.tts || {};
-    if (tts.endpoint && window.devEnglish?.synthesize) {
+  async function speak(text, settings = state.tts || {}) {
+    const tts = { ...defaultState.tts, ...(settings || {}) };
+    if (tts.mode === 'piper' && window.devEnglishPiper?.synthesize) {
       try {
-        const result = await window.devEnglish.synthesize({ endpoint: tts.endpoint, model: tts.model, voice: tts.voice, text });
+        const storedModels = await window.devEnglishPiper.stored();
+        if (!storedModels.includes(tts.voice)) notify('При первом воспроизведении скачается выбранная голосовая модель.');
+        const blob = await window.devEnglishPiper.synthesize(text, tts.voice);
+        const objectUrl = URL.createObjectURL(blob);
+        const audio = new Audio(objectUrl);
+        audio.playbackRate = tts.speed;
+        audio.preservesPitch = true;
+        audio.addEventListener('ended', () => URL.revokeObjectURL(objectUrl), { once: true });
+        audio.addEventListener('error', () => URL.revokeObjectURL(objectUrl), { once: true });
+        await audio.play(); return;
+      } catch (error) {
+        notify(`Piper недоступен: ${error.message || 'попробуйте подготовить выбранную модель в настройках'}`);
+        if (!('speechSynthesis' in window)) return;
+      }
+    }
+    if (tts.mode === 'endpoint' && tts.endpoint && window.devEnglish?.synthesize) {
+      try {
+        const result = await window.devEnglish.synthesize({ endpoint: tts.endpoint, model: tts.model, voice: tts.externalVoice, text });
         const audio = new Audio(`data:${result.type};base64,${result.data}`);
+        audio.playbackRate = tts.speed;
+        audio.preservesPitch = true;
         await audio.play(); return;
       } catch (error) { notify(`Локальная модель недоступна: ${error.message || 'используем голос системы'}`); }
     }
     if (!('speechSynthesis' in window)) { notify('На этом устройстве не найден системный голос.'); return; }
     window.speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = 'en-US'; utterance.rate = 0.88; utterance.pitch = 1;
+    utterance.lang = 'en-US'; utterance.rate = tts.speed; utterance.pitch = 1;
     const voices = window.speechSynthesis.getVoices();
     const englishVoice = voices.find(voice => /^en(-|_)/i.test(voice.lang) && /natural|neural|english|united states|united kingdom/i.test(`${voice.name} ${voice.lang}`)) || voices.find(voice => /^en(-|_)/i.test(voice.lang));
     if (englishVoice) utterance.voice = englishVoice;
@@ -259,13 +283,93 @@
   $('show-credits').addEventListener('click', () => openModal('credits-modal'));
   document.querySelectorAll('[data-close-modal]').forEach(button => button.addEventListener('click', closeModals));
   document.querySelectorAll('.modal-backdrop').forEach(modal => modal.addEventListener('click', e => { if (e.target === modal) closeModals(); }));
-  $('save-settings').addEventListener('click', () => {
-    state.tts = { endpoint: $('tts-endpoint').value.trim(), model: $('tts-model').value.trim() || 'kokoro', voice: $('tts-voice').value.trim() || 'af_heart' };
-    save(); closeModals(); notify(state.tts.endpoint ? 'Настройки локальной TTS-модели сохранены.' : 'Настройки сохранены. Будет использован системный голос.');
+  function readTtsForm() {
+    return {
+      mode: $('tts-engine').value,
+      endpoint: $('tts-endpoint').value.trim(),
+      model: $('tts-model').value.trim() || 'kokoro',
+      externalVoice: $('tts-external-voice').value.trim() || 'af_heart',
+      voice: $('tts-piper-voice').value,
+      speed: Math.max(0.7, Math.min(1.2, Number($('tts-speed').value) || 0.9))
+    };
+  }
+  function updateTtsEngineVisibility() {
+    const mode = $('tts-engine').value;
+    $('tts-piper-settings').classList.toggle('hidden', mode !== 'piper');
+    $('tts-endpoint-settings').classList.toggle('hidden', mode !== 'endpoint');
+  }
+  async function updatePiperModelStatus() {
+    const voiceId = $('tts-piper-voice').value;
+    if (!window.devEnglishPiper || !window.devEnglish?.listPiperModels) {
+      $('tts-model-status').textContent = 'Встроенный движок появится после запуска приложения через npm start.';
+      $('tts-prepare').disabled = true; $('tts-remove').disabled = true;
+      return;
+    }
+    try {
+      const stored = await window.devEnglishPiper.stored();
+      const ready = stored.includes(voiceId);
+      $('tts-model-status').textContent = ready ? 'Модель хранится на устройстве и готова для офлайн-работы.' : 'Модель ещё не загружена. Для первой загрузки потребуется интернет.';
+      $('tts-prepare').disabled = false; $('tts-remove').disabled = !ready;
+      $('tts-prepare').textContent = ready ? 'Проверить модель' : 'Скачать модель';
+    } catch (error) {
+      $('tts-model-status').textContent = `Не удалось проверить хранилище моделей: ${error.message || 'ошибка доступа'}`;
+      $('tts-prepare').disabled = true; $('tts-remove').disabled = true;
+    }
+  }
+  $('tts-engine').addEventListener('change', updateTtsEngineVisibility);
+  $('tts-piper-voice').addEventListener('change', updatePiperModelStatus);
+  $('tts-speed').addEventListener('input', () => { $('tts-speed-value').textContent = `${Number($('tts-speed').value).toLocaleString('ru-RU')}×`; });
+  $('tts-prepare').addEventListener('click', async () => {
+    const voiceId = $('tts-piper-voice').value;
+    $('tts-prepare').disabled = true; $('tts-model-status').textContent = 'Подготавливаем модель…';
+    $('tts-download-progress').classList.remove('hidden'); $('tts-download-progress').value = 0;
+    try {
+      await window.devEnglishPiper.prepare(voiceId);
+      $('tts-model-status').textContent = 'Модель сохранена на устройстве и доступна офлайн.';
+      $('tts-download-progress').value = 100;
+    } catch (error) {
+      $('tts-model-status').textContent = error.message || 'Не удалось скачать голосовую модель.';
+      notify('Не удалось подготовить модель Piper. Проверьте интернет и повторите попытку.');
+    } finally {
+      $('tts-download-progress').classList.add('hidden');
+      await updatePiperModelStatus();
+    }
   });
+  $('tts-remove').addEventListener('click', async () => {
+    const voiceId = $('tts-piper-voice').value;
+    if (!window.confirm('Удалить скачанную модель этого голоса?')) return;
+    $('tts-remove').disabled = true;
+    try {
+      await window.devEnglishPiper.remove(voiceId);
+      $('tts-model-status').textContent = 'Модель удалена с устройства.';
+      notify('Голосовая модель удалена.');
+    } catch (error) { $('tts-model-status').textContent = error.message || 'Не удалось удалить модель.'; }
+    await updatePiperModelStatus();
+  });
+  $('tts-test').addEventListener('click', () => speak('Hello! This is a voice preview for DevEnglish.', readTtsForm()));
+  window.devEnglish?.onPiperModelProgress?.(progress => {
+    if (!progress || progress.voiceId !== $('tts-piper-voice').value) return;
+    if (progress.total > 0) {
+      const percent = Math.max(0, Math.min(100, Math.round(progress.loaded * 100 / progress.total)));
+      $('tts-download-progress').value = percent;
+      $('tts-model-status').textContent = `Загрузка модели: ${percent}% (${(progress.loaded / 1048576).toFixed(1)} МБ)`;
+    }
+  });
+  $('save-settings').addEventListener('click', () => {
+    state.tts = readTtsForm();
+    save(); closeModals();
+    const message = state.tts.mode === 'piper' ? 'Настройки Piper сохранены.' : state.tts.mode === 'endpoint' ? 'Настройки локальной модели сохранены.' : 'Будет использован системный голос.';
+    notify(message);
+  });
+  $('open-settings').addEventListener('click', updatePiperModelStatus);
+  $('top-settings').addEventListener('click', updatePiperModelStatus);
 
   if (words.length !== 5000) notify(`Словарь загрузился не полностью (${words.length}/5000).`);
   $('today-date').textContent = todayLabel.charAt(0).toUpperCase() + todayLabel.slice(1);
-  $('tts-endpoint').value = state.tts.endpoint; $('tts-model').value = state.tts.model; $('tts-voice').value = state.tts.voice;
+  $('tts-engine').value = state.tts.mode;
+  $('tts-endpoint').value = state.tts.endpoint; $('tts-model').value = state.tts.model; $('tts-external-voice').value = state.tts.externalVoice;
+  $('tts-piper-voice').value = state.tts.voice; $('tts-speed').value = String(state.tts.speed);
+  $('tts-speed-value').textContent = `${state.tts.speed.toLocaleString('ru-RU')}×`;
+  updateTtsEngineVisibility(); updatePiperModelStatus();
   refreshStats(); setDailyCard(new Date().getDate()); renderDictionary(); currentCard = null; loadNextCard();
 })();
