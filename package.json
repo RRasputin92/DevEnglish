@@ -7,39 +7,45 @@
   "license": "Apache-2.0",
   "scripts": {
     "start": "electron .",
+    "prepare:tts": "node scripts/prepare-tts.mjs",
+    "prestart": "npm run prepare:tts",
     "test": "node --test",
     "dist:win": "electron-builder --win nsis --x64",
-    "dist:linux": "electron-builder --linux AppImage --x64"
+    "predist:win": "npm run prepare:tts",
+    "dist:linux": "electron-builder --linux AppImage --x64",
+    "predist:linux": "npm run prepare:tts"
   },
   "devDependencies": {
+    "@diffusionstudio/piper-wasm": "^1.0.0",
+    "@jtsage/piper-tts-web": "1.2.0",
     "electron": "45.8.2",
-    "electron-builder": "27.0.0-alpha.18"
+    "electron-builder": "27.0.0-alpha.18",
+    "esbuild": "^0.28.2",
+    "onnxruntime-web": "1.31.1"
   },
-  "overrides": { "tar": "^8.1.10" },
+  "overrides": {
+    "tar": "^8.1.10"
+  },
   "build": {
     "appId": "com.devenglish.desktop",
     "productName": "DevEnglish",
     "asar": true,
     "publish": [],
     "updateManifest": false,
-    "directories": { "output": "release" },
-    "fileOptions": {
-      "files": [
-        "index.html",
-        "styles.css",
-        "app.js",
-        "src/**/*",
-        "assets/devenglish.ico",
-        "data/vocabulary.json",
-        "data/vocabulary.js",
-        "licenses/**/*",
-        "package.json"
-      ]
+    "directories": {
+      "output": "release"
     },
     "win": {
       "verifyUpdateCodeSignature": false,
       "icon": "assets/devenglish.ico",
-      "target": [{ "target": "nsis", "arch": ["x64"] }],
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
       "artifactName": "DevEnglish-Setup-${version}.${ext}"
     },
     "nsis": {
@@ -53,6 +59,25 @@
       "shortcutName": "DevEnglish",
       "uninstallDisplayName": "DevEnglish 2.0"
     },
-    "linux": { "target": ["AppImage"], "category": "Education" }
+    "linux": {
+      "target": [
+        "AppImage"
+      ],
+      "category": "Education"
+    },
+    "fileOptions": {
+      "files": [
+        "index.html",
+        "styles.css",
+        "app.js",
+        "src/**/*",
+        "assets/devenglish.ico",
+        "assets/tts-runtime/**/*",
+        "data/vocabulary.json",
+        "data/vocabulary.js",
+        "licenses/**/*",
+        "package.json"
+      ]
+    }
   }
 }

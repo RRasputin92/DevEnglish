@@ -70,7 +70,9 @@ with zipfile.ZipFile(ARCHIVE) as archive:
                         candidates[value] = (rank, entry)
 
 # CMUdict pronunciations are converted from ARPAbet to IPA for the English prompts.
-arpabet_to_ipa = {'AA':'ɑ', 'AE':'æ', 'AH':'ʌ', 'AO':'ɔ', 'AW':'aʊ', 'AY':'aɪ', 'B':'b', 'CH':'tʃ', 'D':'d', 'DH':'ð', 'EH':'ɛ', 'ER':'ɝ', 'EY':'eɪ', 'F':'f', 'G':'ɡ', 'HH':'h', 'IH':'ɪ', 'IY':'i', 'JH':'dʒ', 'K':'k', 'L':'l', 'M':'m', 'N':'n', 'NG':'ŋ', 'OW':'oʊ', 'OY':'ɔɪ', 'P':'p', 'R':'ɹ', 'S':'s', 'SH':'ʃ', 'T':'t', 'TH':'θ', 'UH':'ʊ', 'UW':'u', 'V':'v', 'W':'w', 'Y':'j', 'Z':'z', 'ZH':'ʒ'}
+# Broad American IPA based on CMUdict; length marks, stress marks and sound symbols
+# follow the transcription conventions supplied for DevEnglish.
+arpabet_to_ipa = {'AA':'ɑː', 'AE':'æ', 'AH':'ʌ', 'AO':'ɔː', 'AW':'aʊ', 'AY':'aɪ', 'B':'b', 'CH':'ʧ', 'D':'d', 'DH':'ð', 'EH':'e', 'ER':'ɜːr', 'EY':'eɪ', 'F':'f', 'G':'ɡ', 'HH':'h', 'IH':'ɪ', 'IY':'iː', 'JH':'ʤ', 'K':'k', 'L':'l', 'M':'m', 'N':'n', 'NG':'ŋ', 'OW':'oʊ', 'OY':'ɔɪ', 'P':'p', 'R':'r', 'S':'s', 'SH':'ʃ', 'T':'t', 'TH':'θ', 'UH':'ʊ', 'UW':'uː', 'V':'v', 'W':'w', 'Y':'j', 'Z':'z', 'ZH':'ʒ'}
 cmu = {}
 with zipfile.ZipFile(CMU_ARCHIVE) as archive:
     dict_path = next(name for name in archive.namelist() if name.endswith('/cmudict.dict'))
@@ -86,7 +88,7 @@ def arpabet_ipa(phonemes):
     for phoneme in phonemes:
         code = re.sub(r'\d$', '', phoneme)
         stress = phoneme[-1] if phoneme[-1:].isdigit() else ''
-        vowel = {'AH':'ə' if stress == '0' else 'ʌ', 'ER':'ɝ' if stress != '0' else 'ɚ'}.get(code, arpabet_to_ipa.get(code, ''))
+        vowel = {'AH':'ə' if stress == '0' else 'ʌ', 'ER':'ər' if stress == '0' else 'ɜːr'}.get(code, arpabet_to_ipa.get(code, ''))
         onset_and_coda += vowel
         if code in vowels:
             if stress == '1': onset_and_coda = 'ˈ' + onset_and_coda
@@ -111,7 +113,7 @@ def ipa_for(text):
             spoken.append(arpabet_ipa(phonemes))
         else:
             # Clearly marked fallback when a proper-noun or rare form is absent from CMUdict.
-            approx = token.replace('tion','ʃən').replace('tch','tʃ').replace('sh','ʃ').replace('ch','tʃ').replace('th','θ').replace('ph','f').replace('ng','ŋ').replace('ee','iː').replace('oo','uː').replace('ou','aʊ').replace('ow','aʊ').replace('igh','aɪ').replace('ai','eɪ').replace('ay','eɪ').replace('oi','ɔɪ').replace('oy','ɔɪ').replace('ea','iː').replace('y','i').replace('a','æ').replace('e','ɛ').replace('i','ɪ').replace('o','ɒ').replace('u','ʌ')
+            approx = token.replace('tion','ʃən').replace('tch','ʧ').replace('sh','ʃ').replace('ch','ʧ').replace('th','θ').replace('ph','f').replace('ng','ŋ').replace('ee','iː').replace('oo','uː').replace('ou','aʊ').replace('ow','aʊ').replace('igh','aɪ').replace('ai','eɪ').replace('ay','eɪ').replace('oi','ɔɪ').replace('oy','ɔɪ').replace('ea','iː').replace('y','i').replace('a','æ').replace('e','e').replace('i','ɪ').replace('o','ɑ').replace('u','ʌ')
             spoken.append('[' + approx + ']')
     return ' '.join(spoken), ('cmudict' if tokens and all(cmu.get(t) for t in tokens) else 'approximate')
 
