@@ -33,6 +33,6 @@ jobs:
       - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # actions/upload-artifact v5
         with:
           name: DevEnglish-Windows-Installer
-          path: release/DevEnglish-Setup-2.0.0.exe
+          path: release/DevEnglish-Setup-*.exe
           if-no-files-found: error
           retention-days: 30
