@@ -25,5 +25,7 @@ test('release write permissions are isolated to the tag-only publish job', () =>
   assert.match(workflow, /windows-installer:[\s\S]*?permissions:\n      contents: read/);
   assert.match(workflow, /name: Audit dependencies\n        run: npm audit --audit-level=high/);
   assert.match(workflow, /publish-release:\n    if: startsWith\(github\.ref, 'refs\/tags\/v'\)[\s\S]*?permissions:\n      actions: read\n      contents: write/);
+  assert.match(workflow, /gh release upload --repo "\$GH_REPO"/);
+  assert.match(workflow, /GH_REPO: \$\{\{ github\.repository \}\}/);
   assert.equal((workflow.match(/^\s+contents: write$/gm) || []).length, 1);
 });
