@@ -55,6 +55,7 @@ jobs:
       - name: Attach installer to GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
           RELEASE_TAG: ${{ github.ref_name }}
         run: |
           installer=$(find release -maxdepth 1 -type f -name 'DevEnglish-Setup-*.exe' -print -quit)
@@ -62,4 +63,4 @@ jobs:
             echo "Windows installer was not found in the workflow artifact." >&2
             exit 1
           fi
-          gh release upload "$RELEASE_TAG" "$installer" --clobber
+          gh release upload --repo "$GH_REPO" "$RELEASE_TAG" "$installer" --clobber
