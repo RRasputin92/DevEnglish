@@ -17,6 +17,7 @@ test('only the packaged app file is a trusted renderer document', () => {
   assert.equal(isTrustedAppDocument('devenglish://app:4321/index.html', appPath), false);
   assert.equal(isTrustedAppDocument('https://example.com/index.html', appPath), false);
   assert.equal(isAllowedAppAssetPath('devenglish://app/assets/tts-runtime/piper-engine.js'), true);
+  assert.equal(isAllowedAppAssetPath('devenglish://app/assets/tts-runtime/ort/ort-wasm-simd-threaded.mjs'), true);
   assert.equal(isAllowedAppAssetPath('devenglish://app/../../src/main.cjs'), false);
   assert.equal(isAllowedAppAssetPath('devenglish://evil/index.html'), false);
   assert.equal(isTrustedAppDocument(pathToFileURL(path.join(__dirname, 'other.html')).href, appPath), false);
@@ -50,6 +51,8 @@ test('Electron main process keeps redirects, windows and renderer IPC constraine
   assert.match(main, /event\.senderFrame !== event\.sender\.mainFrame/);
   assert.match(main, /redirect: 'error'/);
   assert.match(main, /protocol\.handle\('devenglish'/);
+  assert.match(main, /corsEnabled: true/);
+  assert.match(main, /'\.mjs': 'text\/javascript; charset=utf-8'/);
   assert.match(main, /assertTrustedSender\(event\)/);
   assert.match(main, /piperModelStore\.load\(voiceId, kind/);
   assert.match(main, /contextIsolation: true/);
