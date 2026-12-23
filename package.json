@@ -19,19 +19,21 @@
     "@diffusionstudio/piper-wasm": "^1.0.0",
     "@jtsage/piper-tts-web": "1.2.0",
     "electron": "45.8.2",
-    "electron-builder": "27.0.0-alpha.18",
+    "electron-builder": "26.18.1",
     "esbuild": "^0.28.2",
     "onnxruntime-web": "1.31.1"
   },
   "overrides": {
-    "tar": "^8.1.10"
+    "tar": "^8.1.10",
+    "plist": "5.0.1",
+    "minimatch": "11.0.22",
+    "semver": "7.8.6"
   },
   "build": {
     "appId": "com.devenglish.desktop",
     "productName": "DevEnglish",
     "asar": true,
     "publish": [],
-    "updateManifest": false,
     "directories": {
       "output": "release"
     },
@@ -65,19 +67,17 @@
       ],
       "category": "Education"
     },
-    "fileOptions": {
-      "files": [
-        "index.html",
-        "styles.css",
-        "app.js",
-        "src/**/*",
-        "assets/devenglish.ico",
-        "assets/tts-runtime/**/*",
-        "data/vocabulary.json",
-        "data/vocabulary.js",
-        "licenses/**/*",
-        "package.json"
-      ]
-    }
+    "files": [
+      "index.html",
+      "styles.css",
+      "app.js",
+      "src/**/*",
+      "assets/devenglish.ico",
+      "assets/tts-runtime/**/*",
+      "data/vocabulary.json",
+      "data/vocabulary.js",
+      "licenses/**/*",
+      "package.json"
+    ]
   }
 }
