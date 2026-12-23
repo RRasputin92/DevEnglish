@@ -34,7 +34,6 @@
     "productName": "DevEnglish",
     "asar": true,
     "publish": [],
-    "updateManifest": false,
     "directories": {
       "output": "release"
     },

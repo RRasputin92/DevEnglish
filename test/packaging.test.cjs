@@ -11,6 +11,7 @@ test('Electron package explicitly includes generated Piper and ONNX runtime asse
   assert.equal(packageJson.overrides.minimatch, '11.0.22');
   assert.equal(packageJson.overrides.semver, '7.8.6');
   assert.equal(packageJson.devDependencies['electron-builder'], '26.18.1');
+  assert.equal(packageJson.build.updateManifest, undefined);
   assert.ok(files.includes('assets/tts-runtime/**/*'));
   assert.ok(files.includes('src/**/*'));
 });
