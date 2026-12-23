@@ -6,12 +6,13 @@ on:
     branches: [main, 'arena/**']
     tags: ['v*']
 
-permissions:
-  contents: write
+permissions: {}
 
 jobs:
   windows-installer:
     runs-on: windows-latest
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # actions/checkout v5
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # actions/setup-node v5
@@ -19,6 +20,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Audit dependencies
+        run: npm audit --audit-level=high
       - name: Build Windows installer
         shell: pwsh
         run: |
@@ -36,14 +39,27 @@ jobs:
           path: release/DevEnglish-Setup-*.exe
           if-no-files-found: error
           retention-days: 30
+
+  publish-release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: windows-installer
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # actions/download-artifact v5
+        with:
+          name: DevEnglish-Windows-Installer
+          path: release
       - name: Attach installer to GitHub Release
-        if: startsWith(github.ref, 'refs/tags/v')
-        shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ github.ref_name }}
         run: |
-          $installer = Get-ChildItem release -Filter 'DevEnglish-Setup-*.exe' | Select-Object -First 1
-          if (-not $installer) { throw 'Windows installer was not produced.' }
-          gh release upload $env:RELEASE_TAG $installer.FullName --clobber
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          installer=$(find release -maxdepth 1 -type f -name 'DevEnglish-Setup-*.exe' -print -quit)
+          if [ -z "$installer" ]; then
+            echo "Windows installer was not found in the workflow artifact." >&2
+            exit 1
+          fi
+          gh release upload "$RELEASE_TAG" "$installer" --clobber
