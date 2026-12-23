@@ -21,7 +21,9 @@ const APP_ASSET_PATHS = new Set([
   '/assets/tts-runtime/piper_phonemize.data',
   '/assets/tts-runtime/piper_phonemize.wasm',
   '/assets/tts-runtime/ort/ort-wasm-simd-threaded.mjs',
-  '/assets/tts-runtime/ort/ort-wasm-simd-threaded.wasm'
+  '/assets/tts-runtime/ort/ort-wasm-simd-threaded.wasm',
+  '/assets/tts-runtime/ort/ort-wasm-simd-threaded.jsep.mjs',
+  '/assets/tts-runtime/ort/ort-wasm-simd-threaded.jsep.wasm'
 ]);
 
 function isTrustedAppDocument(rawUrl, expectedPath) {
