@@ -6,7 +6,7 @@ const { createPiperModelStore } = require('./tts-models.cjs');
 
 protocol.registerSchemesAsPrivileged([{
   scheme: 'devenglish',
-  privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true }
+  privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true, stream: true }
 }]);
 
 const APP_ROOT = path.resolve(__dirname, '..');
