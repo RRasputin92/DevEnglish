@@ -18,6 +18,8 @@ test('only the packaged app file is a trusted renderer document', () => {
   assert.equal(isTrustedAppDocument('https://example.com/index.html', appPath), false);
   assert.equal(isAllowedAppAssetPath('devenglish://app/assets/tts-runtime/piper-engine.js'), true);
   assert.equal(isAllowedAppAssetPath('devenglish://app/assets/tts-runtime/ort/ort-wasm-simd-threaded.mjs'), true);
+  assert.equal(isAllowedAppAssetPath('devenglish://app/assets/tts-runtime/ort/ort-wasm-simd-threaded.jsep.mjs'), true);
+  assert.equal(isAllowedAppAssetPath('devenglish://app/assets/tts-runtime/ort/ort-wasm-simd-threaded.jsep.wasm'), true);
   assert.equal(isAllowedAppAssetPath('devenglish://app/../../src/main.cjs'), false);
   assert.equal(isAllowedAppAssetPath('devenglish://evil/index.html'), false);
   assert.equal(isTrustedAppDocument(pathToFileURL(path.join(__dirname, 'other.html')).href, appPath), false);

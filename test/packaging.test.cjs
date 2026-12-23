@@ -14,6 +14,9 @@ test('Electron package explicitly includes generated Piper and ONNX runtime asse
   assert.equal(packageJson.build.updateManifest, undefined);
   assert.ok(files.includes('assets/tts-runtime/**/*'));
   assert.ok(files.includes('src/**/*'));
+  const prepareScript = fs.readFileSync(path.resolve(__dirname, '..', 'scripts', 'prepare-tts.mjs'), 'utf8');
+  assert.match(prepareScript, /ort-wasm-simd-threaded\.jsep\.mjs/);
+  assert.match(prepareScript, /ort-wasm-simd-threaded\.jsep\.wasm/);
 });
 
 test('release write permissions are isolated to the tag-only publish job', () => {

@@ -21,7 +21,12 @@ await build({
   minify: true
 });
 
-for (const file of ['ort-wasm-simd-threaded.mjs', 'ort-wasm-simd-threaded.wasm']) {
+for (const file of [
+  'ort-wasm-simd-threaded.mjs',
+  'ort-wasm-simd-threaded.wasm',
+  'ort-wasm-simd-threaded.jsep.mjs',
+  'ort-wasm-simd-threaded.jsep.wasm'
+]) {
   await copyFile(path.join(ortSource, file), path.join(ortOutput, file));
 }
 for (const file of ['piper_phonemize.js', 'piper_phonemize.data', 'piper_phonemize.wasm']) {
